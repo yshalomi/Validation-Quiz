@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Professional Competency Assessment</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --purple:#534AB7;--purple-dark:#3C3489;--purple-light:#EEEDFE;
+    --teal:#1D9E75;--teal-dark:#085041;--teal-light:#E1F5EE;
+    --amber:#BA7517;--amber-dark:#633806;--amber-light:#FAEEDA;
+    --pink:#D4537E;--pink-dark:#72243E;--pink-light:#FBEAF0;
+    --text:#1A1A18;--text-sec:#5F5E5A;--text-ter:#888780;
+    --border:rgba(0,0,0,0.12);--border-s:rgba(0,0,0,0.22);
+    --bg:#FFFFFF;--bg-surf:#F8F8F7;
+    --rad-md:10px;--rad-lg:14px;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --text:#EEECEA;--text-sec:#B4B2A9;--text-ter:#888780;
+      --border:rgba(255,255,255,0.12);--border-s:rgba(255,255,255,0.22);
+      --bg:#1A1A18;--bg-surf:#242422;
+      --purple-light:#2A2760;--teal-light:#0A3028;--amber-light:#3A2408;--pink-light:#3A1428;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Georgia','Times New Roman',serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  header{width:100%;padding:1.25rem 2rem;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .logo{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-ter);font-family:'Helvetica Neue',Arial,sans-serif}
+  .main{width:100%;max-width:680px;padding:2.5rem 1.5rem 5rem}
+  .screen{display:none}.screen.on{display:block}
+  .eyebrow{font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1rem}
+  h1{font-size:36px;font-weight:400;line-height:1.2;margin-bottom:1rem;letter-spacing:-.02em}
+  .intro-body{font-size:16px;line-height:1.7;color:var(--text-sec);margin-bottom:2rem;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:300}
+  .dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:2rem}
+  .di{padding:12px 16px;border-radius:var(--rad-md);font-size:13px;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:500}
+  .d0{background:var(--purple-light);color:var(--purple-dark)}.d1{background:var(--teal-light);color:var(--teal-dark)}
+  .d2{background:var(--amber-light);color:var(--amber-dark)}.d3{background:var(--pink-light);color:var(--pink-dark)}
+  .src-note{font-size:12px;color:var(--text-ter);font-family:'Helvetica Neue',Arial,sans-serif;line-height:1.5;margin-bottom:2rem;padding:12px 16px;border-left:2px solid var(--border-s)}
+  label.fl{display:block;font-size:13px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text-sec);margin-bottom:8px}
+  input[type="text"]{width:100%;padding:11px 14px;border:0.5px solid var(--border-s);border-radius:var(--rad-md);font-size:15px;font-family:'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);margin-bottom:1.5rem;transition:border-color .15s}
+  input[type="text"]:focus{outline:none;border-color:var(--purple)}
+  .btn{padding:10px 22px;border-radius:var(--rad-md);border:0.5px solid var(--border-s);background:var(--bg);font-size:14px;font-family:'Helvetica Neue',Arial,sans-serif;cursor:pointer;color:var(--text);transition:background .15s}
+  .btn:hover{background:var(--bg-surf)}.btn.pri{background:var(--purple);color:#fff;border-color:var(--purple)}.btn.pri:hover{background:var(--purple-dark)}.btn:disabled{opacity:.35;cursor:default}
+  .pb-wrap{margin-bottom:2.5rem}
+  .pb-top{display:flex;justify-content:space-between;margin-bottom:8px}
+  .pb-lbl{font-size:12px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text-ter)}
+  .pb-track{height:3px;background:var(--border);border-radius:2px}
+  .pb-fill{height:3px;background:var(--purple);border-radius:2px;transition:width .4s ease}
+  .pill{display:inline-block;font-size:11px;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:1rem}
+  .qt{font-size:20px;font-weight:400;line-height:1.45;margin-bottom:2rem;letter-spacing:-.01em}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;align-items:flex-start;gap:14px;padding:14px 18px;border:0.5px solid var(--border);border-radius:var(--rad-lg);cursor:pointer;transition:border-color .15s,background .15s;background:var(--bg)}
+  .opt:hover{border-color:var(--purple);background:var(--bg-surf)}.opt.sel{border-color:var(--purple);background:var(--purple-light)}
+  .ob{font-size:11px;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:500;width:22px;height:22px;border-radius:50%;background:var(--bg-surf);color:var(--text-ter);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;border:0.5px solid var(--border)}
+  .opt.sel .ob{background:var(--purple);color:#fff;border-color:var(--purple)}
+  .ot{font-size:14px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text);line-height:1.55;font-weight:300}
+  .q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:2.5rem;padding-top:1.5rem;border-top:0.5px solid var(--border)}
+  .res-sub{font-size:14px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text-sec);line-height:1.6;margin-bottom:1.5rem;font-weight:300}
+  .sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:2rem}
+  .sc2{background:var(--bg-surf);border-radius:var(--rad-md);padding:1rem 1.1rem;border:0.5px solid var(--border)}
+  .sc-lbl{font-size:11px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text-ter);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+  .sc-val{font-size:26px;font-weight:400;letter-spacing:-.02em}
+  .sc-st{font-size:12px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text-ter);margin-top:2px}
+  .al{display:flex;gap:18px;margin-bottom:10px;flex-wrap:wrap}
+  .al span{font-size:12px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text-sec);display:flex;align-items:center;gap:7px}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .chart-wrap{position:relative;width:100%;height:400px;margin-bottom:1.5rem}
+  .pc{border:0.5px solid var(--border);border-radius:var(--rad-lg);padding:1.5rem;margin:1rem 0;background:var(--bg)}
+  .pc-name{font-size:18px;font-weight:400;letter-spacing:-.01em;margin-bottom:.75rem}
+  .pc-desc{font-size:14px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text-sec);line-height:1.65;margin-bottom:1.25rem;font-weight:300}
+  .tsl{font-size:11px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text-ter);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:6px}
+  .tag{display:inline-block;font-size:11px;font-family:'Helvetica Neue',Arial,sans-serif;padding:4px 11px;border-radius:20px;margin:2px;font-weight:500}
+  .ts{background:var(--teal-light);color:var(--teal-dark)}.tg{background:var(--amber-light);color:var(--amber-dark)}
+  .tw{margin-bottom:12px}
+  .divider{height:0.5px;background:var(--border);margin:2rem 0}
+  .rec-sec{margin:2rem 0}
+  .rec-sec-title{font-size:12px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--text-ter);font-family:'Helvetica Neue',Arial,sans-serif;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:0.5px solid var(--border)}
+  .rec-card{border:0.5px solid var(--border);border-radius:var(--rad-lg);padding:1.25rem;margin-bottom:.75rem;background:var(--bg)}
+  .rec-head{display:flex;align-items:center;gap:10px;margin-bottom:.75rem;flex-wrap:wrap}
+  .rc-pill{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:20px;flex-shrink:0;font-family:'Helvetica Neue',Arial,sans-serif}
+  .rc-title{font-size:14px;font-weight:400;color:var(--text)}
+  .rec-body{font-size:13px;color:var(--text-sec);line-height:1.65;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:300}
+  .ral{margin-top:.75rem;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .ral li{font-size:13px;color:var(--text-sec);line-height:1.5;display:flex;gap:8px;align-items:flex-start;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:300}
+  .ral li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--purple);flex-shrink:0;margin-top:6px}
+  .r30{margin-top:1rem;padding:10px 14px;background:var(--bg-surf);border-radius:var(--rad-md);font-size:12px;color:var(--text-sec);line-height:1.5;font-family:'Helvetica Neue',Arial,sans-serif}
+  .r30 strong{color:var(--text);font-weight:500}
+  .banner{background:var(--teal-light);border-radius:var(--rad-md);padding:10px 14px;font-size:13px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--teal-dark);margin-bottom:1.25rem}
+  .saving{font-size:12px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text-ter);margin-top:1rem}
+  .rl{font-size:13px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text-ter);cursor:pointer;text-decoration:underline}
+  .rl:hover{color:var(--text-sec)}
+  footer{width:100%;padding:1.5rem 2rem;border-top:0.5px solid var(--border);text-align:center;font-size:12px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text-ter);margin-top:auto}
+  @media(max-width:480px){h1{font-size:28px}.dg,.sg{grid-template-columns:1fr}.main{padding:2rem 1.25rem 3rem}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">Professional Development</span>
+  <span style="font-size:12px;font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text-ter)">Competency Assessment</span>
+</header>
+<main class="main">
+
+  <div class="screen on" id="s-intro">
+    <p class="eyebrow" style="color:var(--purple)">Mid-career validation</p>
+    <h1>Professional competency assessment</h1>
+    <p class="intro-body">24 questions across four evidence-based dimensions. Your results include a scatter plot position, a competency profile, and specific development recommendations tailored to your scores.</p>
+    <div class="dg">
+      <div class="di d0">Self-knowledge</div>
+      <div class="di d1">Interpersonal impact</div>
+      <div class="di d2">Execution &amp; delivery</div>
+      <div class="di d3">Strategic influence</div>
+    </div>
+    <p class="src-note">Grounded in CCL research, Lombardo &amp; Eichinger competency frameworks, and strengths-based coaching practice. Answer as you are today — not as you aspire to be.</p>
+    <label class="fl" for="name-input">Your name</label>
+    <input type="text" id="name-input" placeholder="e.g. Alex" maxlength="40"/>
+    <div style="display:flex;align-items:center;gap:14px">
+      <button class="btn pri" onclick="startQuiz()">Begin assessment</button>
+      <span style="font-size:13px;color:var(--text-ter);font-family:'Helvetica Neue',Arial,sans-serif">~6 minutes &middot; 24 questions</span>
+    </div>
+  </div>
+
+  <div class="screen" id="s-q">
+    <div class="pb-wrap">
+      <div class="pb-top"><span class="pb-lbl" id="qnum">Question 1 of 24</span><span class="pb-lbl" id="qpct">0%</span></div>
+      <div class="pb-track"><div class="pb-fill" id="pb" style="width:0%"></div></div>
+    </div>
+    <div class="pill" id="dpill"></div>
+    <div class="qt" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <div class="q-nav">
+      <button class="btn" id="btn-back" onclick="goBack()">Back</button>
+      <button class="btn pri" id="btn-next" onclick="goNext()" disabled>Next</button>
+    </div>
+  </div>
+
+  <div class="screen" id="s-res">
+    <p class="eyebrow" style="color:var(--teal)">Assessment complete</p>
+    <h2 style="font-size:30px;font-weight:400;letter-spacing:-.02em;margin-bottom:.5rem" id="res-title">Your results</h2>
+    <p class="res-sub">Your scores, scatter plot position, competency profile, and personalised development recommendations — all based on your responses.</p>
+    <div id="group-banner" class="banner" style="display:none"></div>
+    <div class="sg" id="sgrid"></div>
+    <div class="al">
+      <span><span class="dot" style="background:#534AB7"></span>You</span>
+      <span><span class="dot" style="background:#9FE1CB;border:1px solid #1D9E75"></span>Other participants</span>
+    </div>
+    <div class="chart-wrap"><canvas id="scatter-chart"></canvas></div>
+    <div class="pc" id="pcard"></div>
+    <div class="divider"></div>
+    <div id="rec-container"></div>
+    <div style="margin-top:2rem;display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-top:1.5rem;border-top:0.5px solid var(--border)">
+      <span class="rl" onclick="resetQuiz()">Retake assessment</span>
+    </div>
+    <p class="saving" id="saving-note"></p>
+  </div>
+
+</main>
+<footer>Professional Competency Assessment &mdash; For group use in professional development sessions</footer>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     PASTE YOUR FIREBASE CONFIG HERE
+     Replace every "PASTE_YOUR_..." value with your actual config from:
+     Firebase Console → Project Settings → Your Apps → Web app
+     ═══════════════════════════════════════════════════════════════════ -->
+<script type="module">
+  import { initializeApp }                                   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, onSnapshot }    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey:            "PASTE_YOUR_API_KEY_HERE",
+    authDomain:        "PASTE_YOUR_AUTH_DOMAIN_HERE",
+    projectId:         "PASTE_YOUR_PROJECT_ID_HERE",
+    storageBucket:     "PASTE_YOUR_STORAGE_BUCKET_HERE",
+    messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID_HERE",
+    appId:             "PASTE_YOUR_APP_ID_HERE"
+  };
+  /* ═══════════════════════════════════════════════════════════════════ */
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  window._saveResult = async (name, x, y, scores) => {
+    try {
+      await addDoc(collection(db, "results"), { name, x, y, scores, ts: Date.now() });
+      document.getElementById("saving-note").textContent = "Your results have been saved to the group.";
+    } catch(e) {
+      document.getElementById("saving-note").textContent = "Could not save to group — results shown locally only.";
+    }
+  };
+
+  window._loadResults = (cb) => {
+    onSnapshot(collection(db, "results"), snap => {
+      const rows = [];
+      snap.forEach(d => rows.push(d.data()));
+      cb(rows);
+    });
+  };
+</script>
+
+<script>
+const DIMS=[
+  {name:"Self-knowledge",       cls:"d0",color:"#534AB7",bg:"#EEEDFE",tc:"#3C3489"},
+  {name:"Interpersonal impact", cls:"d1",color:"#1D9E75",bg:"#E1F5EE",tc:"#085041"},
+  {name:"Execution & delivery", cls:"d2",color:"#BA7517",bg:"#FAEEDA",tc:"#633806"},
+  {name:"Strategic influence",  cls:"d3",color:"#D4537E",bg:"#FBEAF0",tc:"#72243E"}
+];
+
+const QS=[
+  {d:0,q:"When you receive critical feedback, how accurately does it match your own prior assessment of that area?",o:["It usually surprises me — I rarely see it coming","Sometimes it aligns, but often it doesn't","It usually confirms what I already suspected","Almost always — I tend to identify issues before others raise them"]},
+  {d:0,q:"How clearly can you articulate your top three professional strengths — with specific evidence for each?",o:["I struggle to name them with confidence","I have a rough sense but couldn't back them with evidence","I can name them and have some supporting examples","I have crisp, specific, evidenced answers ready"]},
+  {d:0,q:"How well do you understand the conditions that cause you to underperform or disengage at work?",o:["I have little insight into this","I have vague hunches but nothing concrete","I have a reasonable understanding","I know my triggers precisely and factor them into decisions"]},
+  {d:0,q:"When you make a significant professional mistake, how quickly do you recognise your own role in it?",o:["I tend to attribute it externally first","I get there eventually, but it takes time","I usually see my part fairly quickly","I tend to identify it immediately and without prompting"]},
+  {d:0,q:"How consistently do your self-assessments match how your colleagues would describe you?",o:["There is likely a significant gap","There are probably some notable gaps","Mostly aligned with a few blind spots","High alignment — I rarely hear things that surprise me"]},
+  {d:0,q:"How clearly do you understand what drives your professional motivation — beyond salary and status?",o:["I'm not sure what truly drives me","I have some ideas but they feel vague","I have a reasonable sense of my drivers","I can articulate my motivational drivers clearly and specifically"]},
+  {d:1,q:"After a difficult conversation, how often does the other person leave feeling heard — even if the outcome was hard?",o:["Rarely — I focus on the message, not the reception","Sometimes, when conditions are good","Often — people tell me they felt heard","Almost always — it's consistent feedback I receive"]},
+  {d:1,q:"How effectively do you adapt your communication style to different audiences and contexts?",o:["I have one style and apply it broadly","I adjust somewhat but it's not deliberate","I adapt reasonably well across most contexts","I consistently adjust and it's a noted strength"]},
+  {d:1,q:"When a colleague is struggling, how often do you notice before they tell you?",o:["Rarely — I rely on people to come to me","Sometimes, when signals are obvious","Often — I tend to pick up on subtle cues","Almost always — people say I notice before they do"]},
+  {d:1,q:"How comfortable are people being honest with you — including about things you might not want to hear?",o:["I think most people soften things with me","Some people are direct, others aren't","Most people are reasonably candid with me","People consistently tell me I'm easy to be honest with"]},
+  {d:1,q:"How effectively do you build trust with people who differ from you in background, style, or seniority?",o:["I find this genuinely difficult","I can do it but it requires significant effort","I do it reasonably well with most people","It's a consistent strength across diverse relationships"]},
+  {d:1,q:"When you advocate for a position, how often do people feel persuaded rather than pressured?",o:["I'm often told I come on too strong","Mixed — some respond well, others don't","Usually — I tend to bring people along","Almost always — I'm known for persuading without pressuring"]},
+  {d:2,q:"How reliably do you deliver on commitments — even when circumstances change?",o:["I struggle to deliver consistently under pressure","I deliver most commitments but drop some under pressure","I deliver reliably across most conditions","I'm consistently known as someone who delivers, full stop"]},
+  {d:2,q:"When leading a complex project, how well do you manage competing priorities without losing quality?",o:["Quality or commitments tend to slip when I'm stretched","I manage okay but quality suffers at the edges","I manage well most of the time","I'm specifically sought out to lead complex, multi-priority work"]},
+  {d:2,q:"How visible is your contribution to outcomes — do decision-makers know what you specifically delivered?",o:["My contributions are largely invisible to senior stakeholders","Some people know, but it's inconsistent","My contributions are reasonably visible","I'm consistently credited for specific, named contributions"]},
+  {d:2,q:"How effectively do you translate good ideas into tangible action — rather than staying at the conceptual level?",o:["I have more ideas than I follow through on","I follow through selectively but not consistently","I usually bridge idea to action effectively","Execution is a defining strength — I always close the loop"]},
+  {d:2,q:"When you look back at the last 12 months, how clearly can you point to specific outcomes you drove?",o:["It's hard to identify clear, specific outcomes","I can identify some but they're not sharply defined","I can point to several clear outcomes","I have a strong, specific portfolio of outcomes from this period"]},
+  {d:2,q:"How proactively do you manage upward — keeping stakeholders informed without being asked?",o:["I tend to deliver quietly — updates are reactive","I update when prompted but not proactively","I'm reasonably proactive about managing upward","I'm known for excellent stakeholder management without prompting"]},
+  {d:3,q:"How often are you included in decisions before they are made — rather than informed after?",o:["I'm typically informed after decisions are made","I'm consulted sometimes, on specific topics","I'm regularly included in discussions that shape decisions","I'm almost always in the room when key decisions are being shaped"]},
+  {d:3,q:"How clearly can you articulate the broader organisational or industry context your work sits within?",o:["I focus on my area — the bigger picture is less clear","I have a general sense but it's not sharp","I understand the context reasonably well","I regularly use contextual insight to inform my decisions"]},
+  {d:3,q:"How effectively do you create professional opportunities for yourself — beyond waiting for them to appear?",o:["Opportunities mostly come to me, or I wait for them","I occasionally create opportunities but it's not deliberate","I actively seek and create opportunities with some regularity","Proactively creating opportunities is a defining part of how I operate"]},
+  {d:3,q:"When your view differs from the consensus, how effectively do you introduce it without creating defensiveness?",o:["I tend to hold back, or struggle to land it well","I raise it but it often doesn't gain traction","I can usually introduce a dissenting view constructively","I'm known for productive challenge and shifting perspectives"]},
+  {d:3,q:"How often do colleagues or senior stakeholders seek your perspective on issues outside your immediate role?",o:["Rarely — people come to me for my technical area only","Occasionally, on certain topics","Often — I'm consulted across a range of issues","Regularly — I'm seen as a thought partner well beyond my role"]},
+  {d:3,q:"How deliberately do you invest in your professional reputation and visibility — within and beyond your organisation?",o:["I don't think about this — I let the work speak","I'm aware of it but do little deliberately","I take some deliberate steps to build my profile","Building reputation and visibility is an active, ongoing strategy"]}
+];
+
+const PROFILES=[
+  {test:(x,y)=>x>=50&&y>=50,name:"The insightful achiever",color:"#534AB7",
+   desc:"Strong internal foundations and strong external impact. You know yourself well and that self-knowledge translates into visible results and influence. Development at this stage is about scope and scale — moving from being effective to genuinely shaping the environment around you.",
+   s:["Strong self-awareness","Reliable execution","Interpersonal influence","Strategic thinking"],
+   g:["Expanding sphere of influence","Executive presence at scale","Building legacy beyond current role"]},
+  {test:(x,y)=>x<50&&y>=50,name:"The underestimated operator",color:"#1D9E75",
+   desc:"High external impact but lower internal clarity. You're delivering and influencing effectively, but somewhat intuitively — without a sharp read on why it works or when it won't. This creates fragility: strong in the right conditions, less consistent when conditions change.",
+   s:["Strong delivery record","Interpersonal effectiveness","Practical influence"],
+   g:["Deepening self-awareness","Understanding your own patterns","Articulating your value with precision"]},
+  {test:(x,y)=>x>=50&&y<50,name:"The reflective specialist",color:"#BA7517",
+   desc:"High self-awareness but lower external visibility and impact. You likely have significant capability that isn't yet translating into the influence and outcomes that would mark a real step change. The gap is usually communication, visibility, or confidence — not competence.",
+   s:["Strong self-knowledge","Thoughtful decision-making","Intellectual depth"],
+   g:["Converting insight into visible action","Stakeholder influence","Professional visibility and presence"]},
+  {test:(x,y)=>x<50&&y<50,name:"The emerging professional",color:"#D4537E",
+   desc:"Still building clarity and impact across both dimensions. This is a high-growth position — the patterns aren't yet consolidated, which means focused development effort pays off quickly. Start with self-knowledge: understanding your strengths and what you specifically bring.",
+   s:["Adaptability","Openness to feedback","Growth orientation"],
+   g:["Defining your professional identity","Building execution habits","Developing your influence approach"]}
+];
+
+const RECS={
+  0:{name:"Self-knowledge",color:"#534AB7",bg:"#EEEDFE",tc:"#3C3489",
+    leverage:{title:"Leverage your self-knowledge",
+      body:"Your strong self-awareness is a genuine differentiator — most professionals significantly overestimate how well they know themselves. Use it actively, not just privately.",
+      actions:["Before high-stakes conversations, name the specific strength you're bringing and how you'll deploy it — this converts internal awareness into deliberate performance","When you receive feedback, use your self-knowledge to contextualise it: distinguish between areas you've already identified vs. genuine blind spots","Make your self-awareness visible to decision-makers — when sharing an outcome, briefly name the approach you took and why, rather than just reporting results","Mentor or sponsor someone more junior by sharing your frameworks for self-reflection — this builds your reputation as a thoughtful, developed professional"],
+      day30:"Identify one specific strength you've been privately relying on and find one opportunity this week to name it explicitly in a professional context."},
+    develop:{title:"Build self-knowledge",
+      body:"Low self-knowledge is the most common silent career limiter at mid-level. Without it, development is hit-or-miss because you can't accurately diagnose why things work or don't.",
+      actions:["Ask three trusted colleagues this specific question: 'When you think about bringing me a problem, what kind of problem is it?' Their answers will reveal your core more accurately than self-reflection alone","After each significant interaction, spend two minutes noting: what went well, what felt off, and what you'd change — over four weeks, patterns will emerge","Request a 360-degree feedback process if your organisation offers one, or structure an informal version by asking five people across levels for one 'keep doing' and one 'consider changing'","Complete a validated instrument — StrengthsFinder, VIA Character Strengths, or Hogan — and then stress-test the results against your actual experience"],
+      day30:"Ask two colleagues this week: 'What do you think I do better than most people at my level?' Write down their exact words, not your interpretation of them."}
+  },
+  1:{name:"Interpersonal impact",color:"#1D9E75",bg:"#E1F5EE",tc:"#085041",
+    leverage:{title:"Leverage your interpersonal impact",
+      body:"Strong interpersonal skills are increasingly rare and increasingly valued as organisations become more complex and cross-functional. You have a real asset here — make it work harder for you.",
+      actions:["Volunteer to lead or facilitate the next cross-functional meeting or difficult stakeholder conversation your team is avoiding — high visibility, high reward for someone with your profile","Use your trust-building ability to become the person who connects people across silos — introduce two colleagues who should know each other every month","When you navigate a difficult interpersonal dynamic successfully, debrief it briefly: what specifically did you do? This converts intuition into replicable skill you can describe to others","Position yourself for roles that require stakeholder management, change leadership, or team integration — these are where your interpersonal edge pays the highest career dividend"],
+      day30:"Identify the most difficult relationship in your professional network and take one deliberate step to improve it this month — not for optics, but as a practice of your real strength."},
+    develop:{title:"Build interpersonal impact",
+      body:"Interpersonal effectiveness at mid-career isn't about being likeable — it's about making people feel capable, heard, and clear after working with you. That's a trainable skill.",
+      actions:["Practice the 'three before me' rule in meetings: make three substantive contributions that build on others before introducing your own agenda — this shifts you from transactional to connective","After your next significant conversation, ask yourself: did the other person leave feeling more or less capable than when we started? If less, what specifically could you change?","Work on active listening mechanics: reflect back what you heard before responding, especially in disagreement — 'What I'm hearing is X, is that right?' reduces defensiveness significantly","Seek out one person who is very different from you in style or background and invest deliberately in that relationship over the next quarter"],
+      day30:"In your next three one-on-ones, spend the first half of each focused entirely on understanding the other person's priorities before introducing yours."}
+  },
+  2:{name:"Execution & delivery",color:"#BA7517",bg:"#FAEEDA",tc:"#633806",
+    leverage:{title:"Leverage your execution strength",
+      body:"Consistent delivery is rarer than it sounds — many capable people are unreliable under pressure. Your track record is a form of professional capital that compounds over time.",
+      actions:["Make your delivery record visible: keep a brief wins log — one sentence per outcome, monthly — so you can speak to it specifically in performance reviews, interviews, and sponsor conversations","Actively take on the projects others are avoiding because they look complex or politically fraught — your execution strength means you have better odds than most, and the visibility is disproportionate","Offer to be the person who turns decisions into action plans in meetings — 'I can draft the next steps by Thursday' positions you as indispensable and keeps you central to what matters","Start mentoring others on execution: how you manage competing priorities, how you handle scope creep, how you communicate proactively — teaching it makes you sharper at it"],
+      day30:"Document three specific outcomes you've driven in the last six months with enough detail that you could narrate them compellingly in a two-minute story. Store them somewhere accessible."},
+    develop:{title:"Build execution & delivery",
+      body:"Execution gaps at mid-career often aren't about effort — they're about systems, visibility, and managing the gap between starting things and finishing them.",
+      actions:["Implement a weekly 15-minute review: what did I commit to, what did I deliver, what slipped and why? Patterns in the 'why' column are your development target","Practice proactive transparency with your manager or key stakeholders: brief them before they ask, flag risks before they become problems — this is the single highest-leverage habit for execution reputation","For each project you own, write one sentence describing the specific outcome it will produce and the date — not the activities, the outcome. Share this with your stakeholders","Identify the one recurring thing that most reliably causes your quality or delivery to slip and make addressing it your single development focus for the next 90 days"],
+      day30:"Pick one current commitment where you've been quiet and send a brief proactive update to the relevant stakeholder this week — not because anything is wrong, but as a practice of visibility."}
+  },
+  3:{name:"Strategic influence",color:"#D4537E",bg:"#FBEAF0",tc:"#72243E",
+    leverage:{title:"Leverage your strategic influence",
+      body:"Being seen as a strategic thinker who operates beyond your immediate remit is one of the clearest signals of readiness for more senior roles. You have this reputation — protect and extend it.",
+      actions:["Identify one significant decision being made in your organisation in the next 90 days where you have a genuine perspective — and find a way to introduce it through the right channel before the decision is made","Build one 'unlikely ally' relationship this quarter — someone senior, in a different function, whose work connects to yours in ways that aren't obvious","When you share a point of view with leadership, frame it as: here's the context I'm seeing, here's what I think it means, here's what I'd recommend — this is the structural pattern of strategic communication","Look for the intersection between your area and a strategic priority of your organisation — can you position your current work as directly serving that priority? If yes, do so explicitly and visibly"],
+      day30:"Identify one conversation happening at a level above yours where your perspective would genuinely add value — and find one legitimate way to contribute to it this month."},
+    develop:{title:"Build strategic influence",
+      body:"Strategic influence isn't about being political — it's about operating with an awareness of the wider system and understanding how decisions get made before they're announced.",
+      actions:["Start reading the context your organisation operates in more deliberately: industry news, competitor moves, relevant policy or economic shifts — 20 minutes a week, one insight shared with your team monthly","Map your stakeholder landscape: who makes decisions that affect your work, who influences them, and where do you have relationships vs. gaps? Close one gap per quarter","Practice the 'so what' discipline: after any analysis, report, or update you produce, ask 'so what does this mean for the direction we should take?' Answering that question — and sharing it — is strategic contribution","Volunteer for one cross-functional initiative or working group outside your normal remit in the next quarter — the exposure to how other parts of the organisation think is itself the development"],
+      day30:"Take one piece of work you're already doing and reframe it in terms of its strategic relevance to your organisation's priorities. Practice saying that framing out loud this week."}
+  }
+};
+
+let cur=0,answers=new Array(24).fill(null),userName="",myX=0,myY=0,allResults=[],chartInst=null;
+
+function startQuiz(){userName=document.getElementById("name-input").value.trim()||"You";showScreen("s-q");renderQ();}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));document.getElementById(id).classList.add("on");window.scrollTo(0,0);}
+
+function renderQ(){
+  const q=QS[cur],pct=Math.round((cur/QS.length)*100);
+  document.getElementById("qnum").textContent=`Question ${cur+1} of ${QS.length}`;
+  document.getElementById("qpct").textContent=`${pct}%`;
+  document.getElementById("pb").style.width=`${pct}%`;
+  document.getElementById("btn-back").disabled=cur===0;
+  document.getElementById("btn-next").disabled=answers[cur]===null;
+  document.getElementById("btn-next").textContent=cur===QS.length-1?"See results":"Next";
+  const pill=document.getElementById("dpill");
+  pill.textContent=DIMS[q.d].name;pill.className=`pill ${DIMS[q.d].cls}`;
+  pill.style.background=DIMS[q.d].bg;pill.style.color=DIMS[q.d].tc;
+  document.getElementById("qtext").textContent=q.q;
+  const c=document.getElementById("opts");c.innerHTML="";
+  q.o.forEach((o,i)=>{
+    const d=document.createElement("div");
+    d.className="opt"+(answers[cur]===i?" sel":"");
+    d.innerHTML=`<div class="ob">${i+1}</div><div class="ot">${o}</div>`;
+    d.onclick=()=>{answers[cur]=i;document.querySelectorAll(".opt").forEach((el,idx)=>el.classList.toggle("sel",idx===i));document.getElementById("btn-next").disabled=false;};
+    c.appendChild(d);
+  });
+}
+
+function goNext(){if(answers[cur]===null)return;if(cur===QS.length-1){showResults();return;}cur++;renderQ();}
+function goBack(){if(cur>0){cur--;renderQ();}}
+
+function calcScores(){
+  const s=[0,0,0,0],c=[0,0,0,0];
+  QS.forEach((q,i)=>{s[q.d]+=answers[i];c[q.d]++;});
+  return s.map((v,i)=>Math.round((v/(c[i]*3))*100));
+}
+
+function showResults(){
+  const sc=calcScores();
+  myX=Math.round((sc[0]+sc[2])/2);
+  myY=Math.round((sc[1]+sc[3])/2);
+  document.getElementById("res-title").textContent=`${userName}'s results`;
+  showScreen("s-res");
+
+  document.getElementById("sgrid").innerHTML=DIMS.map((d,i)=>`
+    <div class="sc2">
+      <div class="sc-lbl">${d.name}</div>
+      <div class="sc-val" style="color:${d.color}">${sc[i]}%</div>
+      <div class="sc-st">${sc[i]>=70?"Strong":sc[i]>=45?"Developing":"Growth area"}</div>
+    </div>`).join("");
+
+  const prof=PROFILES.find(p=>p.test(myX,myY))||PROFILES[3];
+  document.getElementById("pcard").innerHTML=`
+    <p class="pc-name" style="color:${prof.color}">${prof.name}</p>
+    <p class="pc-desc">${prof.desc}</p>
+    <div class="tw"><span class="tsl">Strengths</span>${prof.s.map(t=>`<span class="tag ts">${t}</span>`).join("")}</div>
+    <div class="tw"><span class="tsl">Focus areas</span>${prof.g.map(t=>`<span class="tag tg">${t}</span>`).join("")}</div>`;
+
+  buildRecs(sc);
+
+  if(window._saveResult&&window._loadResults){
+    window._saveResult(userName,myX,myY,sc);
+    window._loadResults(rows=>{
+      const others=rows.filter(r=>!(r.name===userName&&r.x===myX&&r.y===myY));
+      if(others.length>0){
+        const b=document.getElementById("group-banner");
+        b.style.display="block";
+        b.textContent=`${rows.length} participant${rows.length>1?"s have":"has"} completed the assessment — all results shown on the chart below.`;
+      }
+      buildChart(rows);
+    });
+  } else {
+    buildChart([{name:userName,x:myX,y:myY}]);
+  }
+}
+
+function buildRecs(sc){
+  const sorted=[0,1,2,3].sort((a,b)=>sc[b]-sc[a]);
+  const strong=sorted.filter(i=>sc[i]>=55);
+  const growth=sorted.filter(i=>sc[i]<55).reverse();
+  let html="";
+  if(strong.length){
+    html+=`<div class="rec-sec"><div class="rec-sec-title">How to leverage your strengths</div>`;
+    strong.forEach(i=>{
+      const r=RECS[i],rec=r.leverage;
+      html+=`<div class="rec-card"><div class="rec-head"><span class="rc-pill" style="background:${r.bg};color:${r.tc}">${r.name}</span><span class="rc-title">${rec.title}</span></div><div class="rec-body">${rec.body}<ul class="ral">${rec.actions.map(a=>`<li>${a}</li>`).join("")}</ul><div class="r30"><strong>30-day action:</strong> ${rec.day30}</div></div></div>`;
+    });
+    html+=`</div>`;
+  }
+  if(growth.length){
+    html+=`<div class="rec-sec"><div class="rec-sec-title">Where to focus development</div>`;
+    growth.forEach(i=>{
+      const r=RECS[i],rec=r.develop;
+      html+=`<div class="rec-card"><div class="rec-head"><span class="rc-pill" style="background:${r.bg};color:${r.tc}">${r.name}</span><span class="rc-title">${rec.title}</span></div><div class="rec-body">${rec.body}<ul class="ral">${rec.actions.map(a=>`<li>${a}</li>`).join("")}</ul><div class="r30"><strong>30-day action:</strong> ${rec.day30}</div></div></div>`;
+    });
+    html+=`</div>`;
+  }
+  document.getElementById("rec-container").innerHTML=html;
+}
+
+function buildChart(rows){
+  if(chartInst){chartInst.destroy();chartInst=null;}
+  const ctx=document.getElementById("scatter-chart").getContext("2d");
+  const qp={id:"qp",beforeDraw(ch){
+    const{ctx:c,chartArea:{left,right,top,bottom},scales:{x,y}}=ch;
+    const mx=x.getPixelForValue(50),my=y.getPixelForValue(50);
+    c.save();
+    [{x:left,y:top,w:mx-left,h:my-top,col:"rgba(250,238,218,0.25)",tx:left+8,ty:top+14,l:"High internal · Low external"},
+     {x:mx,y:top,w:right-mx,h:my-top,col:"rgba(238,237,254,0.3)",tx:mx+8,ty:top+14,l:"High internal · High external"},
+     {x:left,y:my,w:mx-left,h:bottom-my,col:"rgba(251,234,240,0.25)",tx:left+8,ty:my+15,l:"Lower across both"},
+     {x:mx,y:my,w:right-mx,h:bottom-my,col:"rgba(225,245,238,0.25)",tx:mx+8,ty:my+15,l:"Low internal · High external"}
+    ].forEach(q=>{
+      c.fillStyle=q.col;c.fillRect(q.x,q.y,q.w,q.h);
+      c.fillStyle="rgba(120,120,120,0.45)";c.font="400 10px 'Helvetica Neue',Arial,sans-serif";
+      c.fillText(q.l,q.tx,q.ty);
+    });
+    c.strokeStyle="rgba(150,150,150,0.18)";c.setLineDash([5,5]);
+    c.beginPath();c.moveTo(mx,top);c.lineTo(mx,bottom);c.stroke();
+    c.beginPath();c.moveTo(left,my);c.lineTo(right,my);c.stroke();
+    c.setLineDash([]);c.restore();
+  }};
+  const pts=rows.map(r=>({x:r.x,y:r.y,name:r.name,mine:r.name===userName&&r.x===myX&&r.y===myY}));
+  chartInst=new Chart(ctx,{type:"scatter",
+    data:{datasets:[{data:pts,
+      backgroundColor:pts.map(p=>p.mine?"#534AB7":"#9FE1CB"),
+      borderColor:pts.map(p=>p.mine?"#3C3489":"#0F6E56"),
+      borderWidth:2,pointRadius:pts.map(p=>p.mine?10:8),pointHoverRadius:13}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:18},
+      scales:{
+        x:{min:-5,max:105,title:{display:true,text:"Internal capability (self-knowledge + execution) →",font:{size:11,family:"'Helvetica Neue',Arial,sans-serif"},color:"#888780"},grid:{color:"rgba(150,150,150,0.08)"},ticks:{stepSize:25,font:{size:11},callback:v=>v===0?"Lower":v===50?"Mid":v===100?"Higher":""}},
+        y:{min:-5,max:105,title:{display:true,text:"External impact (interpersonal + strategic) →",font:{size:11,family:"'Helvetica Neue',Arial,sans-serif"},color:"#888780"},grid:{color:"rgba(150,150,150,0.08)"},ticks:{stepSize:25,font:{size:11},callback:v=>v===0?"Lower":v===50?"Mid":v===100?"Higher":""}}
+      },
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const p=c.raw;return[`${p.name}`,`Internal: ${Math.round(p.x)}%`,`External: ${Math.round(p.y)}%`];}}}}
+    },plugins:[qp]
+  });
+}
+
+function resetQuiz(){cur=0;answers=new Array(24).fill(null);userName="";document.getElementById("name-input").value="";showScreen("s-intro");}
+</script>
+</body>
+</html>
